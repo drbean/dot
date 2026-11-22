@@ -700,14 +700,6 @@ function screenwriter () {
     echo "$SESSIONSH ${sessionname%,}"
 }
 
-function job () {
-    window=$(screenwriter job "$@")
-    SESSIONSH=${window% *}
-    sessionname=${window#* }
-    echo "window SESSIONSH: $SESSIONSH, sessionname: $sessionname"
-    screen -S job.${sessionname%,} $SESSIONSH ;
-}
-
 for app in bash_completion bashrc_d mastodon screenS shortcut stowit ; do
     eval "function $app () {
         window=\$(screenwriter $app \"\$@\")
@@ -1853,6 +1845,7 @@ case "$1" in
     goo) "$@"; exit;;
     web) "$@"; exit;;
     tt) "$@"; exit;;
+    screenwriter) "$@"; exit;;
     *) echo "Unknown function: $1()"; exit 2;;
 esac
 

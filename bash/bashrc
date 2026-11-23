@@ -687,7 +687,7 @@ function screenwriter () {
         if [[ -f $SESSIONSH ]] ; then rm $SESSIONSH ; fi
         for s in ${SCREEN[@]} ; do
             [[ $s =~ \/([^/]*)\.sh ]] && shorts+=( ${BASH_REMATCH[1]} )
-            echo "screen $s" >> $SESSIONSH
+            echo "/usr/bin/screen $s" >> $SESSIONSH
         done
     fi
     touch $SESSIONSH

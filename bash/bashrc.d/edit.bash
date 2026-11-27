@@ -1,6 +1,6 @@
 # functions, vars etc instantiated in bashrc for prof paper editing
 
-alias jasoncclu='edit -s jasoncclu -f v2g -w ed -w vcs'
+function jasoncclu () { edit -s jasoncclu -f sav -w ed -w vcs ; }
 function huichiehli () { edit -s huichiehli -f ideas -w ed -w vcs ; }
 alias jkliang='edit -s jkliang -f ai -w vcs -w ed'
 alias yingchih='edit -s yingchih -f rev-hfr.supp -w vcs -w ed'
@@ -36,7 +36,9 @@ function edit () {
     echo w=$s
     echo "screen $s" >> $SESSIONSH
     done
-    echo ${SCREEN[*]##*/} $SESSIONSH
+    no_prefix=( ${SCREEN[*]##*/} )
+    no_suffix=${no_prefix[*]%%.*}
+    echo ${no_suffix[*]} $SESSIONSH
     export SCREEN
     screenname=
     for (( i=0; i<${#SCREEN[@]}; i++ )) ; do
@@ -122,6 +124,7 @@ case "$1" in
     "") ;;
     # edit.bash
     huichiehli) "$@"; exit;;
+    jasoncclu) "$@"; exit;;
     edit) "$@"; exit;;
     log_FILE_data) "$@"; exit;;
     log_ISSUES_data) "$@"; exit;;

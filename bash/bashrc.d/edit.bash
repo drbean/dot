@@ -6,7 +6,6 @@ alias jkliang='edit -s jkliang -f ai -w vcs -w ed'
 alias yingchih='edit -s yingchih -f rev-hfr.supp -w vcs -w ed'
 alias yschien='edit -s yschien -f comparison -w vcs -w ed'
 alias product='edit -s yschien -f comparison -w pandoc -w cygstart -w lftp'
-alias issues='edit -s huichiehli -f ideas -w issues'
 function edit () {
     PATH=/usr/bin:$PATH
     OPTIND=1
@@ -56,7 +55,7 @@ function edit () {
 
 # return previous \$FILE,issue log data, commit/ci message parameterized on number before
 function log_FILE_data () { n=$1 ; svn log $F | head -n $((4 * $n)) | tail -n 4 ; }
-function log_ISSUES_data () { n=$1 ; svn log issues.md | head -n $((4 * $n)) | tail -n 4 ; }
+function log_ISSUES_data () { n=$1 ; svn log issues/$FILE.md | head -n $((4 * $n)) | tail -n 4 ; }
 function ci () { n=$1 ; log_FILE_data $n | sed -nE '4p' ; }
 function r () { n=$1 ; log_FILE_data $n | sed -nE '2s/^r([[:digit:]]+) .*$/\1/p' ; }
 
@@ -112,7 +111,7 @@ function upload_product () {
     png_upload
 }
 function docx_upload () {
-    lftp -c "open sftp://drbean@freeshell.org && cd edit/$SOURCE && mput their_$FILE.docx issues.docx issues.md"
+    lftp -c "open sftp://drbean@freeshell.org && cd edit/$SOURCE && mput their_$FILE.docx issues.docx && put issues/$FILE.md -o issues.txt"
 }
 function png_upload () {
     lftp -c "open sftp://drbean@freeshell.org && lcd media/diff/${FILE#rev-}/ && cd edit/$SOURCE && mput diffchar.png gitdiff.png"

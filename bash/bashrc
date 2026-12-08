@@ -633,7 +633,7 @@ function screenwriter () {
     PATH=/usr/bin:$PATH
     a=$1
     OPTIND=2
-    local arg SCREEN
+    local arg SCREEN shorts
     while getopts 'p:l:a:c:b:w:fo' arg ; do
         SESSIONSH=$HOME/dot/screen/$a.sh
         case ${arg} in

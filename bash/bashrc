@@ -426,42 +426,6 @@ function ttb () {
     cd -
 }
 
-function qb () {
-    #if [[ ! -e ~/qutebrowser ]] ; then
-    #    svn co http://github.com/drbean/qutebrowser ~/qutebrowser --depth empty
-    #    svn up ~/qutebrowser/branches/hint/dictation ~/qutebrowser --parents
-    #    svn up ~/qutebrowser/trunk/forms/bean --parents
-    #fi
-    OPTIND=1
-    local arg SCREEN
-    while getopts 'w:a' arg
-    do
-        SCREENRC=$HOME/dot/screen/qutebrowser.rc
-        case ${arg} in
-            w) SCREEN+=( "${OPTARG}" ) ;;
-            a) SCREEN=( "all" ) ;;
-            *) echo "opts: -w -a" ; exit 0 # illegal option
-        esac
-    done
-    shift $(( OPTIND - 1 ))
-    if [[ $SCREEN == *all* ]] ; then
-        cat $HOME/dot/screen/qbs/*.rc > $SCREENRC
-    else
-        if [[ -f $SCREENRC ]] ; then rm $SCREENRC ; fi
-        for s in ${SCREEN[@]} ; do
-            echo w=$s
-            cat $HOME/dot/screen/qbs/$s.rc >> $SCREENRC
-        done
-    fi
-    echo ${SCREEN[*]} $SCREENRC
-    export SCREEN SCREENRC
-    sessionname=
-    for (( i=0; i<${#SCREEN[@]}; i++ )) ; do
-        sessionname+="${SCREEN[$i]},"
-    done
-    screen -c $SCREENRC -S qutebrowser.${sessionname%,}
-}
-
 function Mpv () {
     cd ~/mpv-git-2025-03-31-5870c95-x86_64
     screen -c /home/$USER/dot/screen/mpv.rc -dR mpv
@@ -701,7 +665,7 @@ function screenwriter () {
     echo "$SESSIONSH ${sessionname%,}"
 }
 
-for app in bash_completion bashrc_d mastodon Perlbrew screenS shortcut stowit ; do
+for app in bash_completion bashrc_d job mastodon Perlbrew qb screenS shortcut stowit ; do
     eval "function $app () {
         window=\$(screenwriter $app \"\$@\")
         SESSIONSH=\${window% *}
@@ -1848,6 +1812,9 @@ case "$1" in
     Perlbrew) "$@"; exit;;
     tt) "$@"; exit;;
     screenwriter) "$@"; exit;;
+    mastodon) "$@"; exit;;
+    qb) "$@"; exit;;
+    job) "$@"; exit;;
     *) echo "Unknown function: $1()"; exit 2;;
 esac
 

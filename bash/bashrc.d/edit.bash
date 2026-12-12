@@ -2,6 +2,7 @@
 
 function jasoncclu () { edit -s jasoncclu -f sav -w ed -w vcs ; }
 function huichiehli () { edit -s huichiehli -f ideas -w ed -w vcs ; }
+function ycliu2318 () { edit -s ycliu2318 -f activation -w ed -w vcs ; }
 alias jkliang='edit -s jkliang -f ai -w vcs -w ed'
 alias yingchih='edit -s yingchih -f rev-hfr.supp -w vcs -w ed'
 alias yschien='edit -s yschien -f comparison -w vcs -w ed'
@@ -47,9 +48,10 @@ function edit () {
     F=$HOME/profedit/$SOURCE/$FILE.md
     R1=$(svn log -q -r 1:HEAD --limit 1 $F | sed -nE '2s/^r([[:digit:]]+) .*$/\1/p')
     GIT_R1=$(git log --diff-filter=A -- $FILE.md | sed -nE '1s/^commit ([a-z0-9]*)$/\1/p')
+    GIT_HEAD=$(git reflog | sed -nE '1s/^([0-9a-f]*).*$/\1/p')
     R=$(svn info $F | sed -nE '5s/^.*(\^.*$)/\1/p')
     PREV=$(ci 1)
-    export SOURCE REPO FILE F R1 GIT_R1 R PREV
+    export SOURCE REPO FILE F R1 GIT_R1 GIT_HEAD R PREV
     screen -S $FILE.${screenname%,} $SESSIONSH
 }
 
@@ -58,6 +60,45 @@ function log_FILE_data () { n=$1 ; svn log $F | head -n $((4 * $n)) | tail -n 4 
 function log_ISSUES_data () { n=$1 ; svn log issues/$FILE.md | head -n $((4 * $n)) | tail -n 4 ; }
 function ci () { n=$1 ; log_FILE_data $n | sed -nE '4p' ; }
 function r () { n=$1 ; log_FILE_data $n | sed -nE '2s/^r([[:digit:]]+) .*$/\1/p' ; }
+
+function svn_git_ize () {
+    
+# from edits/vcs.rc
+
+# echo contact details > ~/profedit/\$SOURCE/svn-commit.tmp
+# may not work: "goo svn no repository root in target arguments"
+# svn mkdir file:///srv/svn/esprimo/edit/branch/\$SOURCE -F svn-commit.tmp
+# echo their_\$FILE_filename.docx > ~/profedit/\$SOURCE/svn-commit.tmp
+##cd ~/profedit/$SOURCE
+# mkdir ~/profedit/orig_$SOURCE
+##mv * .* ~/profedit/orig_$SOURCE
+##mv ~/profedit/orig_$SOURCE/$FILE.md ~/profedit/$SOURCE
+##svn import file:///srv/svn/esprimo/edit/branch/$SOURCE -F svn-commit.tmp
+svn checkout file:///srv/svn/esprimo/edit/branch/$SOURCE --force
+svn mkdir issues
+touch issues/$FILE.md
+svn add . issues
+svn ci -F svn-commit.tmp
+
+# man git-init
+
+cd ~/profedit/$SOURCE
+mv {*,.*} ~/profedit/orig_$SOURCE
+mv ~/profedit/orig_$SOURCE/$FILE.md ~/profedit/$SOURCE
+git init
+git add .
+git commit -F svn-commit.tmp
+git remote add origin https://github.com/drbean/edit
+git push --set-upstream origin master
+git branch -a
+mv ~/profedit/orig_$SOURCE/{*,.*} ~/profedit/$SOURCE
+# bind J eval 'stuff "# svn ci $F -m "' 'paste q' "stuff \"${PREV}\"" 'paste q' "activity \"^G last svn log message\""
+for v in svn git ; do $v add $FILE.md issues/$FILE.md ; done
+echo -e '\nsvn: '; svn st -q $FILE.md issues/$FILE.md
+echo -e '\nand\n'
+echo -n 'git: '
+git status $FILE.md issues.md | sed -nE '/modified|branch/p'
+}
 
 function markdown2docx () {
     local arg FILE
@@ -72,16 +113,23 @@ function markdown2docx () {
 }
 function package_product () {
 
-    FILE=issues pandoc -o $FILE.docx --reference-doc=./$FILE.docx $FILE.md
+    pandoc -o issues/$FILE.docx --reference-doc=./$FILE.docx issues/$FILE.md
     MINE=my_$FILE; pandoc -o $MINE.docx --reference-doc=./$FILE.docx $FILE.md
     cp {orig,their}_$FILE.docx
     md5sum {,orig_,their_,my_}$FILE.docx
     cygstart $MINE.docx
     cygstart their_$FILE.docx
+    cygstart issues/$FILE.docx
+}
+function diff_file_generator () {
+    vimdiff <(svn cat -r $R1 $F) <(svn cat $F)
+    git diff --word-diff $GIT_R1 $GIT_HEAD $F
+    if [[ ! -d media/diff/$FILE  ]] ; then mkdir --parents media/diff/$FILE ; fi
 }
 
 # rev-FILE png in media/diff/FILE#rev-
 function generate_png_log () {
+
     PNG=$(ls $W/Pictures/mintty/$(date -I)*)
     magick $PNG -append media/diff/${FILE#rev-}/chargitdiff.png
     cygstart media/diff/${FILE#rev-}/chargitdiff.png
@@ -111,7 +159,7 @@ function upload_product () {
     png_upload
 }
 function docx_upload () {
-    lftp -c "open sftp://drbean@freeshell.org && cd edit/$SOURCE && mput their_$FILE.docx issues.docx && put issues/$FILE.md -o issues.txt"
+    lftp -c "open sftp://drbean@freeshell.org && cd edit/$SOURCE && mput their_$FILE.docx && put issues/$FILE.docx -o issues.docx && put issues/$FILE.md -o issues.txt"
 }
 function png_upload () {
     lftp -c "open sftp://drbean@freeshell.org && lcd media/diff/${FILE#rev-}/ && cd edit/$SOURCE && mput diffchar.png gitdiff.png"
@@ -129,3 +177,4 @@ case "$1" in
     log_ISSUES_data) "$@"; exit;;
 esac
 
+# vim: set ts=4 sts=4 sw=4 et:

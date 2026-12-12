@@ -116,11 +116,13 @@ function package_product () {
     pandoc -o issues/$FILE.docx --reference-doc=./$FILE.docx issues/$FILE.md
     MINE=my_$FILE; pandoc -o $MINE.docx --reference-doc=./$FILE.docx $FILE.md
     cp {orig,their}_$FILE.docx
-    md5sum {,orig_,their_,my_}$FILE.docx
+    md5s
     cygstart $MINE.docx
     cygstart their_$FILE.docx
     cygstart issues/$FILE.docx
 }
+function md5s () { md5sum {,orig_,their_,my_}$FILE.docx ; }
+
 function diff_file_generator () {
     vimdiff <(svn cat -r $R1 $F) <(svn cat $F)
     git diff --word-diff $GIT_R1 $GIT_HEAD $F

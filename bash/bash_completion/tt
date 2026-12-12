@@ -30,6 +30,13 @@ function _tt () {
 	return 0
 	fi
 
+	#if [[ $cur == :bash ]]; then
+	#	cd ~/dot/screen/dots
+	#	COMPREPLY=( $(compgen -f -- ${cur}) )
+	#	return 0
+	#fi
+
+
 	if [[ $cur == :dot ]]; then
 		cd ~/dot/screen/dots
 		COMPREPLY=( $(compgen -f -- ${cur}) )
@@ -37,29 +44,29 @@ function _tt () {
 	fi
 
 
+	if [[ $cur == :edit ]]; then
+		cd ~/dot/screen/edits
+		COMPREPLY=( $(compgen -f -- ${cur}) )
+		return 0
+	fi
+
+
 	case "${prev}" in
 		tt)
-			words=':bash_completion :bashrc_d :dap :dot :edit :email mastodon :pages :premail :qb :screenS :spec :shortcut :stowit :web'
-			;;
-		::bash_completion|::bashrc_d)
-			words='-w -a -o'
+			words=':bash_completion :bashrc_d :dap :dot :edit :email :job \
+				mastodon :pages :premail :qb :screenS :spec :shortcut :stowit :web'
 			;;
 		::dap)
 			words='-s'
 			;;
 		::edit)
-			words='-s -f -r -w -a'
+			# words='-s -f -r -w -a'
+			source ~/.local/share/bash-completion/completions/edit
 			;;
 		::dot)
 			words='-w -a'
 			;;
 		::spec)
-			words='-w -a'
-			;;
-		::screenS)
-			words='-w -a -o'
-			;;
-		::shortcut)
 			words='-w -a'
 			;;
 		::pages)
@@ -68,8 +75,26 @@ function _tt () {
 		::premail)
 			words='-l -a -c -s -u'
 			;;
+		# screenwriter apps
+		::bash_completion)
+			words='-w -f -o'
+			;;
+		::bashrc_d)
+			words='-w -f -o'
+			;;
+		::job)
+			words='-w -f -o'
+			;;
+		::screenS)
+			words='-w -f -o'
+			;;
+		::shortcut)
+			words='-w -f -o'
+			;;
+		# end screenwriter apps
 		::*)
-			words=':bash_completion :bashrc_d :dap :dot :edit :email mastodon :pages :premail :qb :screenS :shortcut :spec :stowit :web'
+			words=':bash_completion :bashrc_d :dap :dot :edit :email :job \
+				mastodon :pages :premail :qb :screenS :shortcut :spec :stowit :web'
 			;;
 		-t)
 			appdecor=${prev_[1]}

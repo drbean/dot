@@ -671,6 +671,7 @@ alias Em="email -p report -l kr -a north -c '*' -b 0001"
 
 # stage email batches from an area
 function email () {
+    PATH=/usr/bin:$PATH
     OPTIND=1
     local arg land area county batch
     while getopts 'p:l:a:c:b:w:fo' arg
@@ -692,10 +693,19 @@ function email () {
     LA=$LAND/$AREA
     EM=$HOME/edit/email
     export LA EM
-    window=$(screenwriter email "$@")
+    window=$(~/dot/bash/bashrc screenwriter email "$@")
     SESSIONSH=${window% *}
     sessionname=${window#* }
     screen -S email.${sessionname%,} $SESSIONSH ;
+}
+
+function job () {
+    PATH=/usr/bin:$PATH
+    window=$(~/dot/bash/bashrc screenwriter job "$@")
+    SESSIONSH=${window% *}
+    sessionname=${window#* }
+    echo "window SESSIONSH: $SESSIONSH, sessionname: $sessionname"
+    screen -S job.${sessionname%,} $SESSIONSH ;
 }
 
 function commit_bag () {
@@ -970,8 +980,11 @@ function postmail () {
 
 case "$1" in
     "") ;;
-    # email.bash
+    email) "$@"; exit;;
     pack_address) "$@"; exit;;
     process_batch) "$@"; exit;;
+    job) "$@"; exit;;
 esac
+
+# vim: set ts=4 sts=4 sw=4 et:
 

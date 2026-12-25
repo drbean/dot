@@ -16,7 +16,7 @@ function _shortcut () {
 
 	case "${prev}" in
 		shortcut)
-			words="-w -a"
+			words="-w -a -o"
 			;;
 		-w)
 			cd ~/dot/screen/shortcuts
@@ -24,8 +24,14 @@ function _shortcut () {
 			COMPREPLY=( ${rc[@]%.*} )
 			return 0
 			;;
-		*)
+		-a)
 			words="-a"
+			;;
+		-o)
+			words="-o"
+			;;
+		*)
+			words="-w -a -o"
 			;;
 	esac
 	COMPREPLY=( $(compgen -W "$words" -- $cur) )

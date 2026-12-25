@@ -1,7 +1,6 @@
 # file: stowit
 # stowit parameter completion
-# copied from pages
-# https://www.baeldung.com/linux/shell-auto-completion
+# created by bashrc on startup
 
 function _stowit () {
 	local cur prev opts fileopts diropts keywords
@@ -13,21 +12,11 @@ function _stowit () {
 	fileopts="-a"
 	diropts="-w"
 
-	app="stowit"
-	prof="jasoncclu ylkao jkliang"
 	words=""
-
-	# if [[ ${prev} =~ ${fileopts} ]]; then
-	# COMPREPLY=( $(compgen -f -- ~/profstowit/${cur}) )
-	# return 0
-	# elif [[ ${prev} =~ ${diropts} ]]; then
-	# COMPREPLY=( $(compgen -d -- ~/profstowit/${cur}) )
-	# return 0
-	# fi
 
 	case "${prev}" in
 		stowit)
-			words="-w -a"
+			words="-w -a -o"
 			;;
 		-w)
 			cd ~/dot/screen/stowits
@@ -35,8 +24,14 @@ function _stowit () {
 			COMPREPLY=( ${rc[@]%.*} )
 			return 0
 			;;
-		*)
+		-a)
 			words="-a"
+			;;
+		-o)
+			words="-o"
+			;;
+		*)
+			words="-w -a -o"
 			;;
 	esac
 	COMPREPLY=( $(compgen -W "$words" -- $cur) )

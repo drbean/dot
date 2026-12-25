@@ -667,6 +667,7 @@ function screenwriter () {
 
 for app in bash_completion bashrc_d job mastodon Perlbrew qb screenS shortcut stowit ; do
     eval "function $app () {
+        # PATH=/usr/bin:$PATH
         window=\$(screenwriter $app \"\$@\")
         SESSIONSH=\${window% *}
         sessionname=\${window#* }

@@ -14,7 +14,6 @@ function _web () {
 	# diropts="-s"
 
 	app="web"
-	prof="jasoncclu ylkao jkliang"
 	words=""
 
 	# if [[ ${prev} =~ ${fileopts} ]]; then
@@ -31,8 +30,8 @@ function _web () {
 			;;
 		-w)
 			cd ~/dot/screen/webs
-			rc=( $(compgen -f -- ${cur}) )
-			COMPREPLY=( ${rc[@]%.rc} )
+			sh=( $(compgen -f -- ${cur}) )
+			COMPREPLY=( ${sh[@]%.sh} )
 			return 0
 			;;
 		*)

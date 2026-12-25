@@ -16,7 +16,7 @@ function _bashrc_d () {
 
 	case "${prev}" in
 		bashrc_d)
-			words="-w -a"
+			words="-w -a -o"
 			;;
 		-w)
 			cd ~/dot/screen/bashrc_ds
@@ -24,8 +24,14 @@ function _bashrc_d () {
 			COMPREPLY=( ${rc[@]%.*} )
 			return 0
 			;;
-		*)
+		-a)
 			words="-a"
+			;;
+		-o)
+			words="-o"
+			;;
+		*)
+			words="-w -a -o"
 			;;
 	esac
 	COMPREPLY=( $(compgen -W "$words" -- $cur) )

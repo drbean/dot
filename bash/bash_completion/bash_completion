@@ -16,7 +16,7 @@ function _bash_completion () {
 
 	case "${prev}" in
 		bash_completion)
-			words="-w -a"
+			words="-w -a -o"
 			;;
 		-w)
 			cd ~/dot/screen/bash_completions
@@ -24,8 +24,14 @@ function _bash_completion () {
 			COMPREPLY=( ${rc[@]%.*} )
 			return 0
 			;;
-		*)
+		-a)
 			words="-a"
+			;;
+		-o)
+			words="-o"
+			;;
+		*)
+			words="-w -a -o"
 			;;
 	esac
 	COMPREPLY=( $(compgen -W "$words" -- $cur) )
